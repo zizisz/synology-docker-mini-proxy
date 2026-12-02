@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew only the Synology registry domain certificate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HTTPS_PROXY=http://192.168.50.10:7890
+Environment=HTTP_PROXY=http://192.168.50.10:7890
+Environment=NO_PROXY=acme-v02.api.letsencrypt.org,acme-staging-v02.api.letsencrypt.org
+ExecStart=/usr/local/libexec/synology-registry-renew-certificate
+TimeoutStartSec=10min
+UMask=0077

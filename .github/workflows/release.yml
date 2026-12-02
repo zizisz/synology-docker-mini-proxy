@@ -1,0 +1,42 @@
+name: Build and publish release
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release '))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test, build and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          docker build --platform linux/amd64 --target test -t synology-docker-mini-proxy:test .
+          docker build --platform linux/amd64 --target runtime --build-arg "VERSION=$version" -t "synology-docker-mini-proxy:$version" .
+          mkdir -p release
+          docker image save --output "release/synology-docker-mini-proxy-$version-linux-amd64.tar" "synology-docker-mini-proxy:$version"
+          git archive --format zip --prefix "synology-docker-mini-proxy-$version/" --output "release/synology-docker-mini-proxy-$version-source.zip" HEAD
+          (cd release && sha256sum *.tar *.zip > SHA256SUMS)
+      - name: Publish versioned files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < VERSION)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release v$version already exists; preserving it."
+            exit 0
+          fi
+          gh release create "v$version" release/*.tar release/*.zip release/SHA256SUMS --target "$GITHUB_SHA" --title "Synology Docker Mini Proxy v$version" --notes-file RELEASE_NOTES.md

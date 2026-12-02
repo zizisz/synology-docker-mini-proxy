@@ -1,0 +1,7 @@
+services:
+  registry-proxy:
+    environment:
+      TLS_CERT_FILE: /run/registry-tls/current/fullchain.pem
+      TLS_KEY_FILE: /run/registry-tls/current/privkey.pem
+    volumes:
+      - ./tls:/run/registry-tls:ro

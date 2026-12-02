@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+outputs/
+work/
+secrets/
+tls/
+letsencrypt/

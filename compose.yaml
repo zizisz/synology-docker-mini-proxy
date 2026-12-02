@@ -1,0 +1,35 @@
+name: synology-docker-mini-proxy
+services:
+  registry-proxy:
+    build:
+      context: .
+      target: runtime
+    image: synology-docker-mini-proxy:0.1.5
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-5080}:5080"
+    environment:
+      ALLOWED_CLIENTS: ${ALLOWED_CLIENTS:-127.0.0.0/8,::1/128}
+      ACCESS_USERNAME: ${ACCESS_USERNAME:-synology}
+      ACCESS_PASSWORD: ${ACCESS_PASSWORD:-}
+      UPSTREAM_HTTP_PROXY: ${UPSTREAM_HTTP_PROXY:-}
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
+      CATALOG_REPOSITORIES: ${CATALOG_REPOSITORIES:-}
+      CATALOG_MODE: ${CATALOG_MODE:-unsupported}
+      REQUEST_LOG: ${REQUEST_LOG:-false}
+      MAX_CONCURRENT: ${MAX_CONCURRENT:-16}
+      CDN_HOSTS: ${CDN_HOSTS:-production.cloudflare.docker.com,production.cloudfront.docker.com}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 192m
+    cpus: 1.0
+    init: true
+    stop_grace_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

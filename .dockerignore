@@ -1,0 +1,13 @@
+# Allowlist the build context: no local credentials, archives, Git or scratch data.
+**
+!Dockerfile
+!.dockerignore
+!proxy.py
+!healthcheck.py
+!VERSION
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!licenses/
+!licenses/**
+!tests/
+!tests/test_*.py

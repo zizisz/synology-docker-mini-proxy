@@ -1,0 +1,33 @@
+# registry.example.com 的本地入口。证书签发及域名解析完成后才替换现有验收配置。
+name: synology-docker-mini-proxy
+services:
+  registry-proxy:
+    image: synology-docker-mini-proxy:0.1.5
+    pull_policy: never
+    ports:
+      - "192.168.50.10:5080:5080"
+    environment:
+      ALLOWED_CLIENTS: "192.168.50.20/32,127.0.0.1/32"
+      UPSTREAM_HTTP_PROXY: "http://192.168.50.10:7890"
+      CATALOG_MODE: unsupported
+      REQUEST_LOG: "true"
+      ACCESS_USERNAME: synology
+      ACCESS_PASSWORD: ${ACCESS_PASSWORD:-}
+      TLS_CERT_FILE: /run/registry-tls/current/fullchain.pem
+      TLS_KEY_FILE: /run/registry-tls/current/privkey.pem
+    volumes:
+      - ./tls:/run/registry-tls:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 192m
+    cpus: 1.0
+    init: true
+    stop_grace_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
